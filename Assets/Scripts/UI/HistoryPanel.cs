@@ -10,6 +10,10 @@ using TMPro;
 // shows the best score, and hooks up the buttons. The old Reset Best
 // Stars button in the Settings panel is hidden at runtime, since it
 // now lives here. Attach to the Canvas object.
+//
+// Note: the History panel starts inactive, and GameObject.Find cannot
+// find inactive objects, so everything is found through the Canvas
+// transform hierarchy (Transform.Find finds inactive children).
 public class HistoryPanel : MonoBehaviour
 {
     [Header("Star images (built at runtime, like BestStarsDisplay)")]
@@ -59,8 +63,8 @@ public class HistoryPanel : MonoBehaviour
             return;
         try
         {
-            historyButton = GameObject.Find("HistoryButton");
-            historyPanel = GameObject.Find("HistoryPanel");
+            historyButton = FindOnCanvas("HistoryButton");
+            historyPanel = FindOnCanvas("HistoryPanel");
             if (historyButton == null || historyPanel == null)
             {
                 Debug.LogWarning("[HistoryPanel] HistoryButton or HistoryPanel not found in scene.");
@@ -80,9 +84,24 @@ public class HistoryPanel : MonoBehaviour
         }
     }
 
+    // Transform.Find finds inactive children, unlike GameObject.Find.
+    GameObject FindOnCanvas(string name)
+    {
+        Transform t = canvas.transform.Find(name);
+        return t != null ? t.gameObject : null;
+    }
+
+    GameObject FindInPanel(string name)
+    {
+        if (historyPanel == null)
+            return null;
+        Transform t = historyPanel.transform.Find(name);
+        return t != null ? t.gameObject : null;
+    }
+
     TMP_Text FindLabel(string name)
     {
-        GameObject go = GameObject.Find(name);
+        GameObject go = FindInPanel(name);
         if (go == null)
             return null;
         return go.GetComponent<TMP_Text>();
@@ -90,7 +109,7 @@ public class HistoryPanel : MonoBehaviour
 
     void LoadStarSprites()
     {
-        BestStarsDisplay display = FindFirstObjectByType<BestStarsDisplay>();
+        BestStarsDisplay display = canvas.GetComponent<BestStarsDisplay>();
         if (display != null)
         {
             filledStarSprite = display.filledStarSprite;
@@ -133,18 +152,17 @@ public class HistoryPanel : MonoBehaviour
 
     void WireButtons()
     {
-        WireButton("HistoryButton", OpenHistory);
-        WireButton("HistoryResetStarsButton", OnResetBestStars);
-        WireButton("HistoryResetScoreButton", OnResetBestScore);
-        WireButton("HistoryBackButton", CloseHistory);
+        WireButton(FindOnCanvas("HistoryButton"), OpenHistory);
+        WireButton(FindInPanel("HistoryResetStarsButton"), OnResetBestStars);
+        WireButton(FindInPanel("HistoryResetScoreButton"), OnResetBestScore);
+        WireButton(FindInPanel("HistoryBackButton"), CloseHistory);
     }
 
-    void WireButton(string name, UnityEngine.Events.UnityAction onClick)
+    void WireButton(GameObject go, UnityEngine.Events.UnityAction onClick)
     {
-        GameObject go = GameObject.Find(name);
         if (go == null)
         {
-            Debug.LogWarning("[HistoryPanel] button not found: " + name);
+            Debug.LogWarning("[HistoryPanel] button not found for " + onClick.Method.Name);
             return;
         }
         Button button = go.GetComponent<Button>();
@@ -158,17 +176,12 @@ public class HistoryPanel : MonoBehaviour
     // now that it lives in the History panel.
     void HideSettingsResetButton()
     {
-        GameObject settingPanel = GameObject.Find("SettingPanel");
+        GameObject settingPanel = FindOnCanvas("SettingPanel");
         if (settingPanel == null)
             return;
-        foreach (Transform child in settingPanel.transform)
-        {
-            if (child.name == "ResetBestStarsButton")
-            {
-                child.gameObject.SetActive(false);
-                return;
-            }
-        }
+        Transform resetButton = settingPanel.transform.Find("ResetBestStarsButton");
+        if (resetButton != null)
+            resetButton.gameObject.SetActive(false);
     }
 
     public void OpenHistory()
@@ -189,7 +202,7 @@ public class HistoryPanel : MonoBehaviour
     void OnResetBestStars()
     {
         GameManager.ResetBestStars();
-        BestStarsDisplay display = FindFirstObjectByType<BestStarsDisplay>();
+        BestStarsDisplay display = canvas.GetComponent<BestStarsDisplay>();
         if (display != null)
             display.Refresh();
         Refresh();
