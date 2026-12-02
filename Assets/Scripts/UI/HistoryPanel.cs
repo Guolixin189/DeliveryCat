@@ -190,6 +190,8 @@ public class HistoryPanel : MonoBehaviour
             return;
         Refresh();
         historyPanel.SetActive(true);
+        if (historyButton != null)
+            historyButton.SetActive(false);
     }
 
     public void CloseHistory()
@@ -197,6 +199,8 @@ public class HistoryPanel : MonoBehaviour
         if (historyPanel == null)
             return;
         historyPanel.SetActive(false);
+        if (historyButton != null)
+            historyButton.SetActive(true);
     }
 
     void OnResetBestStars()

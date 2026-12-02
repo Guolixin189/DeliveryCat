@@ -10,8 +10,16 @@ public class MainMenu : MonoBehaviour
     public GameObject settingPanel;
     public AudioSource menuAudio;
 
+    GameObject historyButton;
+
     void Start()
     {
+        // The HISTORY button sits at the bottom of the main menu, where
+        // the Settings / How To Play panels overlap it. Hide it while
+        // any panel is open instead of relying on draw order.
+        Transform hb = transform.Find("HistoryButton");
+        if (hb != null)
+            historyButton = hb.gameObject;
         // Play a short hover sound whenever the mouse moves over any
         // button on the main menu (level buttons, How To Play, Settings,
         // company buttons, Back buttons). Uses the MENU_HOVER_2 clip
@@ -57,20 +65,30 @@ public class MainMenu : MonoBehaviour
     public void OpenHowToPlay()
     {
         howToPlayPanel.SetActive(true);
+        SetHistoryButtonVisible(false);
     }
 
     public void CloseHowToPlay()
     {
         howToPlayPanel.SetActive(false);
+        SetHistoryButtonVisible(true);
     }
 
     public void OpenSettings()
     {
         settingPanel.SetActive(true);
+        SetHistoryButtonVisible(false);
     }
 
     public void CloseSettings()
     {
         settingPanel.SetActive(false);
+        SetHistoryButtonVisible(true);
+    }
+
+    void SetHistoryButtonVisible(bool visible)
+    {
+        if (historyButton != null)
+            historyButton.SetActive(visible);
     }
 }
