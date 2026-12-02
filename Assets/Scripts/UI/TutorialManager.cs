@@ -32,7 +32,7 @@ public class TutorialManager : MonoBehaviour
     public string stepMinimap = "Check the minimap (bottom-left): orange dot = package to pick up, blue dot = the house to deliver to.";
     public string stepAvoid = "Careful! Hitting obstacles slows you down — avoid pedestrians!";
     public string stepDeliver = "Deliver to the house with the bubble to earn points. Wrong house loses points.";
-    public string stepTip = "Tip order: look for the gold coin, it pays 30 coins!";
+    public string stepTip = "Tip order: deliver on time for +50!";
 
     private enum Step { Pickup, Move, Minimap, Avoid, Deliver, Tip, Done }
     private Step step = Step.Pickup;

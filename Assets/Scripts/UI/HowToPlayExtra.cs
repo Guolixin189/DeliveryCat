@@ -427,8 +427,8 @@ public class HowToPlayExtra : MonoBehaviour
         "<b><size=42>SCORE BONUSES</size></b>\n" +
         "<b>Combo</b>  Deliver to the correct houses in a row. " +
         "Earn x1.5 points at 2 in a row and x2 at 3 or more.\n" +
-        "<b>Tip Order</b>  Look for a gold coin. Tip orders earn 30 coins " +
-        "instead of 15.\n" +
+        "<b>Tip Order</b>  Look for a gold coin. Deliver within 20 seconds " +
+        "to earn 50 bonus points.\n" +
         "<b>Perfect Delivery</b>  Complete an order without hitting " +
         "a pedestrian or trap to earn 50 bonus points.\n\n\n" +
 
