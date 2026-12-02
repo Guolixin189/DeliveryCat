@@ -1679,10 +1679,10 @@ RectTransform:
   - {fileID: 811610141}
   - {fileID: 2032460767}
   - {fileID: 150732345}
+  - {fileID: 800000000000000002}
   - {fileID: 935056068}
   - {fileID: 937785596}
   - {fileID: 3900000015}
-  - {fileID: 800000000000000002}
   - {fileID: 800000000000000011}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -8351,7 +8351,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -402}
+  m_AnchoredPosition: {x: 0, y: -390}
   m_SizeDelta: {x: 400, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &800000000000000003
