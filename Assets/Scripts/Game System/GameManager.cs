@@ -141,6 +141,18 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.Save();
     }
 
+    // Best score (official level only), shown on the History panel.
+    public static int GetBestScore()
+    {
+        return PlayerPrefs.GetInt("BestScore_level_2", 0);
+    }
+
+    public static void ResetBestScore()
+    {
+        PlayerPrefs.DeleteKey("BestScore_level_2");
+        PlayerPrefs.Save();
+    }
+
     public int CalculateTutorialStars()
     {
         if (deliveredPackages >= 3)
