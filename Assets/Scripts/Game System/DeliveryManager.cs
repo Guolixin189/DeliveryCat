@@ -14,7 +14,8 @@ public class DeliveryManager : MonoBehaviour
     // The minimap uses this to hide the target house before pickup.
     public bool HasPackage { get; private set; }
 
-    // Combo: consecutive correct deliveries. A wrong delivery resets it.
+    // Combo: consecutive correct deliveries. A wrong delivery resets
+    // it, and so does hitting a pedestrian or a trap.
     public int Combo { get; private set; }
     public int BestCombo { get; private set; }
 
@@ -80,10 +81,14 @@ public class DeliveryManager : MonoBehaviour
     }
 
     // Called by the player when hitting a pedestrian or a trap.
+    // A hit breaks the combo, breaks the perfect delivery for this
+    // order, and blocks the Purr-fect title for the whole level.
+    // A shield blocks the hit entirely, so it never reaches here.
     public void MarkObstacleHit()
     {
         hitObstacleThisOrder = true;
         EverHitObstacle = true;
+        Combo = 0;
     }
 
     void BuildTipIcon()
