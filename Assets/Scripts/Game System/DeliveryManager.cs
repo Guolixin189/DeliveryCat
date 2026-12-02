@@ -32,8 +32,6 @@ public class DeliveryManager : MonoBehaviour
 
     [Header("Tip orders")]
     public float tipChance = 0.3f;      // chance an order is a tip order
-    public int tipAmount = 50;          // extra points for an on-time tip delivery
-    public float tipTimeLimit = 20f;    // seconds from pickup to earn the tip
     public bool IsTipOrder { get; private set; }
 
     [Header("Perfect delivery")]
@@ -183,7 +181,6 @@ public class DeliveryManager : MonoBehaviour
     {
         bool correct = (houseIndex == targetHouseIndex);
         int points;
-        int tip = 0;
         int perfect = 0;
         if (correct)
         {
@@ -194,10 +191,6 @@ public class DeliveryManager : MonoBehaviour
             Combo++;
             BestCombo = Mathf.Max(BestCombo, Combo);
             points = Mathf.RoundToInt(points * ComboMultiplier);
-            // Tip order: on time means delivered within the tip limit.
-            // Late means the tip is gone, only the base points remain.
-            if (IsTipOrder && Time.time - orderStartTime <= tipTimeLimit)
-                tip = tipAmount;
             // Perfect delivery: no pedestrian hit and no trap hit
             // during this order. Drive carefully for the bonus.
             if (!hitObstacleThisOrder)
@@ -205,7 +198,7 @@ public class DeliveryManager : MonoBehaviour
                 perfect = perfectBonus;
                 PerfectDeliveries++;
             }
-            points += tip + perfect;
+            points += perfect;
             // Shop upgrade: double points on the next few deliveries.
             if (doubleScoreDeliveriesLeft > 0)
             {
@@ -226,7 +219,7 @@ public class DeliveryManager : MonoBehaviour
         }
         if (gameManager != null)
             gameManager.AddScore(points);
-        Debug.Log($"[Delivery] delivered to house {houseIndex}, target was {targetHouseIndex} -> {(points >= 0 ? "+" : "")}{points} [{company}]" + (tip > 0 ? $" (+{tip} tip)" : "") + (perfect > 0 ? $" (+{perfect} perfect)" : ""));
+        Debug.Log($"[Delivery] delivered to house {houseIndex}, target was {targetHouseIndex} -> {(points >= 0 ? "+" : "")}{points} [{company}]" + (perfect > 0 ? $" (+{perfect} perfect)" : ""));
 
         HasPackage = false;
         HideTipIcon();

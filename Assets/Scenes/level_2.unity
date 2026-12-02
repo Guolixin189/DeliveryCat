@@ -60218,8 +60218,6 @@ MonoBehaviour:
   - {fileID: 3100000051}
   company: 0
   tipChance: 0.3
-  tipAmount: 50
-  tipTimeLimit: 20
   perfectBonus: 50
   moneyPerDelivery: 15
   tipOrderMoney: 30

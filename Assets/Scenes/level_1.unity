@@ -22233,8 +22233,6 @@ MonoBehaviour:
   - {fileID: 2100000082}
   company: 0
   tipChance: 0.3
-  tipAmount: 50
-  tipTimeLimit: 20
   perfectBonus: 50
 --- !u!82 &2100000103
 AudioSource:
