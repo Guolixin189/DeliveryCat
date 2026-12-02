@@ -28,6 +28,9 @@ public class HistoryPanel : MonoBehaviour
     Canvas canvas;
     GameObject historyButton;
     GameObject historyPanel;
+    GameObject settingPanel;
+    GameObject howToPlayPanel;
+    GameObject companyPanel;
     TMP_Text bestScoreText;
     Image[] tutorialStars = new Image[3];
     Image[] officialStars = new Image[3];
@@ -46,15 +49,36 @@ public class HistoryPanel : MonoBehaviour
 
     void Update()
     {
-        if (wired)
-            return;
-        if (canvas == null)
+        if (!wired)
         {
-            canvas = GetComponent<Canvas>();
             if (canvas == null)
-                canvas = FindFirstObjectByType<Canvas>();
+            {
+                canvas = GetComponent<Canvas>();
+                if (canvas == null)
+                    canvas = FindFirstObjectByType<Canvas>();
+            }
+            TryWire();
+            return;
         }
-        TryWire();
+        // Hide the HISTORY button while any main-menu panel is open.
+        // Panels are opened by different scripts (MainMenu for Settings
+        // and How To Play, CompanySelect for the company picker), so
+        // watch their state here instead of patching each opener.
+        UpdateHistoryButtonVisibility();
+    }
+
+    void UpdateHistoryButtonVisibility()
+    {
+        if (historyButton == null)
+            return;
+        bool anyPanelOpen = IsActive(settingPanel) || IsActive(howToPlayPanel)
+            || IsActive(companyPanel) || IsActive(historyPanel);
+        historyButton.SetActive(!anyPanelOpen);
+    }
+
+    static bool IsActive(GameObject go)
+    {
+        return go != null && go.activeSelf;
     }
 
     void TryWire()
@@ -70,11 +94,13 @@ public class HistoryPanel : MonoBehaviour
                 Debug.LogWarning("[HistoryPanel] HistoryButton or HistoryPanel not found in scene.");
                 return;
             }
+            settingPanel = FindOnCanvas("SettingPanel");
+            howToPlayPanel = FindOnCanvas("HowtoPlayPanel");
+            companyPanel = FindOnCanvas("CompanyPanel");
             bestScoreText = FindLabel("BestScoreLabel");
             LoadStarSprites();
             BuildStars();
             WireButtons();
-            HideSettingsResetButton();
             Refresh();
             wired = true;
         }
@@ -170,18 +196,6 @@ public class HistoryPanel : MonoBehaviour
             return;
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(onClick);
-    }
-
-    // The old Reset Best Stars button in the Settings panel is hidden
-    // now that it lives in the History panel.
-    void HideSettingsResetButton()
-    {
-        GameObject settingPanel = FindOnCanvas("SettingPanel");
-        if (settingPanel == null)
-            return;
-        Transform resetButton = settingPanel.transform.Find("ResetBestStarsButton");
-        if (resetButton != null)
-            resetButton.gameObject.SetActive(false);
     }
 
     public void OpenHistory()
