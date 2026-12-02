@@ -2,42 +2,47 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// History (records) panel on the main menu. Builds all UI at runtime,
-// so no scene setup is needed except attaching this script to the
-// Canvas object. Adds a HISTORY button below the How To Play button;
-// clicking it opens a panel showing the best stars and the best score,
-// with Reset Best Stars and Reset Best Score buttons. The old Reset
-// Best Stars button in the Settings panel is hidden at runtime, since
-// it now lives here. (Same Start-with-retry pattern as BestStarsDisplay.)
+// History (records) panel on the main menu. The HISTORY button, the
+// History panel, its title, labels and reset buttons are real objects
+// in the Main Menu scene (see the Hierarchy), so their layout can be
+// edited in the editor. This script only wires them up: it shows the
+// best stars as star images (like the ones on the level buttons),
+// shows the best score, and hooks up the buttons. The old Reset Best
+// Stars button in the Settings panel is hidden at runtime, since it
+// now lives here. Attach to the Canvas object.
 public class HistoryPanel : MonoBehaviour
 {
-    [Header("Main menu button")]
-    public Vector2 historyButtonPosition = new Vector2(0f, -402f);
-    public Vector2 historyButtonSize = new Vector2(400f, 90f);
-
-    [Header("Panel")]
-    public Vector2 panelPosition = new Vector2(0f, -31.5f);
-    public Vector2 panelSize = new Vector2(1200f, 813f);
+    [Header("Star images (built at runtime, like BestStarsDisplay)")]
+    public float starSize = 48f;
+    public float starSpacing = 10f;
+    // Star row centres, in HistoryPanel local coordinates. The
+    // Tutorial / Official labels sit to the left of these.
+    public float tutorialStarsY = 175f;
+    public float officialStarsY = 100f;
+    public float starsCenterX = 28f;
 
     Canvas canvas;
     GameObject historyButton;
     GameObject historyPanel;
-    TMP_Text tutorialStarsText;
-    TMP_Text officialStarsText;
     TMP_Text bestScoreText;
-    bool uiBuilt;
+    Image[] tutorialStars = new Image[3];
+    Image[] officialStars = new Image[3];
+    Sprite filledStarSprite;
+    Sprite emptyStarSprite;
+    Sprite whiteSprite;
+    bool wired;
 
     void Start()
     {
         canvas = GetComponent<Canvas>();
         if (canvas == null)
             canvas = FindFirstObjectByType<Canvas>();
-        TryBuild();
+        TryWire();
     }
 
     void Update()
     {
-        if (uiBuilt)
+        if (wired)
             return;
         if (canvas == null)
         {
@@ -45,179 +50,108 @@ public class HistoryPanel : MonoBehaviour
             if (canvas == null)
                 canvas = FindFirstObjectByType<Canvas>();
         }
-        TryBuild();
+        TryWire();
     }
 
-    void TryBuild()
+    void TryWire()
     {
-        if (uiBuilt || canvas == null)
+        if (wired || canvas == null)
             return;
         try
         {
-            BuildHistoryButton();
-            BuildHistoryPanel();
+            historyButton = GameObject.Find("HistoryButton");
+            historyPanel = GameObject.Find("HistoryPanel");
+            if (historyButton == null || historyPanel == null)
+            {
+                Debug.LogWarning("[HistoryPanel] HistoryButton or HistoryPanel not found in scene.");
+                return;
+            }
+            bestScoreText = FindLabel("BestScoreLabel");
+            LoadStarSprites();
+            BuildStars();
+            WireButtons();
             HideSettingsResetButton();
+            Refresh();
+            wired = true;
         }
         catch (System.Exception e)
         {
-            Debug.LogError("[HistoryPanel] failed to build: " + e.Message);
+            Debug.LogError("[HistoryPanel] failed to wire: " + e.Message);
         }
-        uiBuilt = true;
     }
 
-    // The HISTORY button on the main menu, cloned from the Settings
-    // button so the style matches exactly.
-    void BuildHistoryButton()
+    TMP_Text FindLabel(string name)
     {
-        GameObject settingButton = GameObject.Find("SettingButton");
-        if (settingButton == null)
-        {
-            Debug.LogWarning("[HistoryPanel] SettingButton not found; skipping History button.");
-            return;
-        }
-        historyButton = Instantiate(settingButton, canvas.transform, false);
-        historyButton.name = "HistoryButton";
-        RectTransform rt = historyButton.GetComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = historyButtonPosition;
-        rt.sizeDelta = historyButtonSize;
-        TMP_Text label = historyButton.GetComponentInChildren<TMP_Text>(true);
-        if (label != null)
-            label.text = "HISTORY";
-        Button button = historyButton.GetComponent<Button>();
-        if (button != null)
-        {
-            button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(OpenHistory);
-        }
-        historyButton.SetActive(true);
+        GameObject go = GameObject.Find(name);
+        if (go == null)
+            return null;
+        return go.GetComponent<TMP_Text>();
     }
 
-    // The History panel, styled like the Settings panel. Hidden until
-    // the HISTORY button opens it.
-    void BuildHistoryPanel()
+    void LoadStarSprites()
     {
-        GameObject settingPanel = GameObject.Find("SettingPanel");
-        Color panelColor = new Color(0.79607844f, 0.9529412f, 0.6509804f, 1f);
-        if (settingPanel != null)
+        BestStarsDisplay display = FindFirstObjectByType<BestStarsDisplay>();
+        if (display != null)
         {
-            Image settingImage = settingPanel.GetComponent<Image>();
-            if (settingImage != null)
-                panelColor = settingImage.color;
+            filledStarSprite = display.filledStarSprite;
+            emptyStarSprite = display.emptyStarSprite;
         }
-
-        historyPanel = new GameObject("HistoryPanel");
-        historyPanel.transform.SetParent(canvas.transform, false);
-        RectTransform panelRt = historyPanel.AddComponent<RectTransform>();
-        panelRt.anchorMin = panelRt.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRt.pivot = new Vector2(0.5f, 0.5f);
-        panelRt.anchoredPosition = panelPosition;
-        panelRt.sizeDelta = panelSize;
-        Image panelImage = historyPanel.AddComponent<Image>();
-        panelImage.color = panelColor;
-        panelImage.raycastTarget = true;
-
-        MakeLabel("HistoryTitle", "HISTORY", 48, new Vector2(0f, 300f), new Vector2(600f, 80f));
-        tutorialStarsText = MakeLabel("TutorialBestStars", "", 32, new Vector2(0f, 170f), new Vector2(900f, 50f));
-        officialStarsText = MakeLabel("OfficialBestStars", "", 32, new Vector2(0f, 100f), new Vector2(900f, 50f));
-        bestScoreText = MakeLabel("BestScore", "", 32, new Vector2(0f, 30f), new Vector2(900f, 50f));
-
-        MakeResetButton("HistoryResetStarsButton", "Reset Best Stars", new Vector2(0f, -110f), OnResetBestStars);
-        MakeResetButton("HistoryResetScoreButton", "Reset Best Score", new Vector2(0f, -200f), OnResetBestScore);
-        MakeBackButton();
-
-        Refresh();
-        historyPanel.SetActive(false);
+        whiteSprite = MakeWhiteSprite();
+        if (filledStarSprite == null)
+            filledStarSprite = whiteSprite;
+        if (emptyStarSprite == null)
+            emptyStarSprite = whiteSprite;
     }
 
-    TMP_Text MakeLabel(string name, string text, int fontSize, Vector2 pos, Vector2 size)
+    // Three star images per level, parented to the History panel so
+    // they sit behind nothing and move with it.
+    void BuildStars()
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            float x = starsCenterX + (i - 1) * (starSize + starSpacing);
+            tutorialStars[i] = MakeStar("HistoryTutorialStar_" + (i + 1), x, tutorialStarsY);
+            officialStars[i] = MakeStar("HistoryOfficialStar_" + (i + 1), x, officialStarsY);
+        }
+    }
+
+    Image MakeStar(string name, float x, float y)
     {
         GameObject go = new GameObject(name);
         go.transform.SetParent(historyPanel.transform, false);
         RectTransform rt = go.AddComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = pos;
-        rt.sizeDelta = size;
-        TMP_Text label = go.AddComponent<TextMeshProUGUI>();
-        label.text = text;
-        label.fontSize = fontSize;
-        label.fontStyle = FontStyles.Bold;
-        label.color = new Color(0.19607843f, 0.19607843f, 0.19607843f, 1f);
-        label.alignment = TextAlignmentOptions.Center;
-        label.enableWordWrapping = false;
-        label.raycastTarget = false;
-        TMP_FontAsset font = FindFont(label);
-        if (font != null)
-            label.font = font;
-        return label;
+        rt.anchoredPosition = new Vector2(x, y);
+        rt.sizeDelta = new Vector2(starSize, starSize);
+        Image img = go.AddComponent<Image>();
+        img.sprite = emptyStarSprite;
+        img.color = Color.white;
+        img.raycastTarget = false;
+        return img;
     }
 
-    // A reset button, cloned from the Settings Reset Best Stars button
-    // so the style matches exactly.
-    void MakeResetButton(string name, string text, Vector2 pos, UnityEngine.Events.UnityAction onClick)
+    void WireButtons()
     {
-        GameObject source = GameObject.Find("ResetBestStarsButton");
-        if (source == null)
-        {
-            Debug.LogWarning("[HistoryPanel] ResetBestStarsButton not found; skipping " + name + ".");
-            return;
-        }
-        GameObject go = Instantiate(source, historyPanel.transform, false);
-        go.name = name;
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = pos;
-        rt.sizeDelta = new Vector2(800f, 70f);
-        TMP_Text label = go.GetComponentInChildren<TMP_Text>(true);
-        if (label != null)
-            label.text = text;
-        Button button = go.GetComponent<Button>();
-        if (button != null)
-        {
-            button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(onClick);
-        }
-        go.SetActive(true);
+        WireButton("HistoryButton", OpenHistory);
+        WireButton("HistoryResetStarsButton", OnResetBestStars);
+        WireButton("HistoryResetScoreButton", OnResetBestScore);
+        WireButton("HistoryBackButton", CloseHistory);
     }
 
-    // A Back button, cloned from the Settings panel Back button.
-    void MakeBackButton()
+    void WireButton(string name, UnityEngine.Events.UnityAction onClick)
     {
-        GameObject settingPanel = GameObject.Find("SettingPanel");
-        GameObject source = null;
-        if (settingPanel != null)
+        GameObject go = GameObject.Find(name);
+        if (go == null)
         {
-            foreach (Transform child in settingPanel.transform)
-            {
-                if (child.name == "BackButton")
-                {
-                    source = child.gameObject;
-                    break;
-                }
-            }
-        }
-        if (source == null)
-        {
-            Debug.LogWarning("[HistoryPanel] Settings BackButton not found; skipping History Back button.");
+            Debug.LogWarning("[HistoryPanel] button not found: " + name);
             return;
         }
-        GameObject go = Instantiate(source, historyPanel.transform, false);
-        go.name = "HistoryBackButton";
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(0f, -330f);
-        rt.sizeDelta = new Vector2(260f, 70f);
         Button button = go.GetComponent<Button>();
-        if (button != null)
-        {
-            button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(CloseHistory);
-        }
-        go.SetActive(true);
+        if (button == null)
+            return;
+        button.onClick.RemoveAllListeners();
+        button.onClick.AddListener(onClick);
     }
 
     // The old Reset Best Stars button in the Settings panel is hidden
@@ -269,21 +203,29 @@ public class HistoryPanel : MonoBehaviour
 
     public void Refresh()
     {
-        if (tutorialStarsText != null)
-            tutorialStarsText.text = "Tutorial Best Stars: " + GameManager.GetBestStars("level_1") + " / 3";
-        if (officialStarsText != null)
-            officialStarsText.text = "Official Best Stars: " + GameManager.GetBestStars("level_2") + " / 3";
+        SetStars(tutorialStars, GameManager.GetBestStars("level_1"));
+        SetStars(officialStars, GameManager.GetBestStars("level_2"));
         if (bestScoreText != null)
             bestScoreText.text = "Best Score: " + GameManager.GetBestScore();
     }
 
-    TMP_FontAsset FindFont(TMP_Text exclude)
+    void SetStars(Image[] stars, int best)
     {
-        foreach (TextMeshProUGUI t in FindObjectsByType<TextMeshProUGUI>(FindObjectsSortMode.None))
+        if (stars == null)
+            return;
+        for (int i = 0; i < stars.Length; i++)
         {
-            if (t != null && t != exclude && t.font != null)
-                return t.font;
+            if (stars[i] == null)
+                continue;
+            stars[i].sprite = (i < best) ? filledStarSprite : emptyStarSprite;
         }
-        return null;
+    }
+
+    Sprite MakeWhiteSprite()
+    {
+        Texture2D tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        tex.SetPixel(0, 0, Color.white);
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 100f);
     }
 }
