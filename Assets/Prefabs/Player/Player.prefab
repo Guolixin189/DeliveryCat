@@ -218,11 +218,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e817302bea3e400da204cb67d15e9f8b, type: 3}
   m_Name: Minimap
   m_EditorClassIdentifier: Assembly-CSharp::Minimap
-  smallSize: 200
+  smallSize: 280
   largeSize: 600
   smallAnchoredPosition: {x: 20, y: 150}
-  houseDotSize: 10
-  playerDotSize: 14
+  houseDotSize: 14
+  playerDotSize: 20
   boundsPadding: 0.15
   backgroundColor: {r: 0.35, g: 0.35, b: 0.35, a: 0.6}
   houseColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}

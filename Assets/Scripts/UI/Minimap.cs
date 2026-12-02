@@ -9,13 +9,13 @@ using UnityEngine.UI;
 public class Minimap : MonoBehaviour
 {
     [Header("Size")]
-    public float smallSize = 200f;
+    public float smallSize = 280f;
     public float largeSize = 600f;
     public Vector2 smallAnchoredPosition = new Vector2(20f, 150f);
 
     [Header("Dots")]
-    public float houseDotSize = 10f;
-    public float playerDotSize = 14f;
+    public float houseDotSize = 14f;
+    public float playerDotSize = 20f;
     public float boundsPadding = 0.15f;
 
     [Header("Colors")]

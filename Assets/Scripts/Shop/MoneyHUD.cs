@@ -11,7 +11,7 @@ public class MoneyHUD : MonoBehaviour
     [Header("Style")]
     public float badgeSize = 44f;
     public int labelFontSize = 26;
-    public Vector2 anchoredPosition = new Vector2(-150f, -278f);
+    public Vector2 anchoredPosition = new Vector2(-150f, -318f);
 
     Canvas canvas;
     GameObject root;

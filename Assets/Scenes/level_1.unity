@@ -23026,7 +23026,7 @@ MonoBehaviour:
   labelColor: {r: 1, g: 0.8, b: 0.25, a: 1}
   dimCoinColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.35}
   dimLabelColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.4}
-  anchoredPosition: {x: -150, y: -195}
+  anchoredPosition: {x: -150, y: -235}
 --- !u!1 &3930000000
 GameObject:
   m_ObjectHideFlags: 0

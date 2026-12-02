@@ -18,7 +18,7 @@ public class TipHUD : MonoBehaviour
     // Score panel sits at (-150, -70), 340x120; the company label hangs
     // at its bottom edge, so the badge goes just below it, with room
     // to breathe.
-    public Vector2 anchoredPosition = new Vector2(-150f, -215f);
+    public Vector2 anchoredPosition = new Vector2(-150f, -255f);
 
     Canvas canvas;
     GameObject root;
